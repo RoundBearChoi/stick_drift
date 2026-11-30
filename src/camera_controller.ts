@@ -126,12 +126,14 @@ export class CameraController implements Tickable {
     cam.pos.y = this._baseY + death_y + land_y;
   }
 
-  private move_cam_towards_target(current: number, target: number, step: number): number {
+  private get_next_approach_value(current: number, target: number, step: number): number {
     if (current === target) return current;
-    const diff = target - current;
+    
+	const diff = target - current;
     const dir = Math.sign(diff);
     const abs = Math.abs(diff);
-    return current + dir * Math.min(abs, step);
+    
+	return current + dir * Math.min(abs, step);
   }
 
   private clamp(v: number, min: number, max: number): number {
@@ -142,8 +144,8 @@ export class CameraController implements Tickable {
     const runner_ctx = this.gameCtx.runner_ctx;
     
 	if (!this._followTarget || runner_ctx.is_dead) {
-      this.currentLookAheadX = this.move_cam_towards_target(this.currentLookAheadX, 0, this.lookAheadDecayX);
-      this.currentLookAheadY = this.move_cam_towards_target(this.currentLookAheadY, 0, this.lookAheadDecayY);
+      this.currentLookAheadX = this.get_next_approach_value(this.currentLookAheadX, 0, this.lookAheadDecayX);
+      this.currentLookAheadY = this.get_next_approach_value(this.currentLookAheadY, 0, this.lookAheadDecayY);
       this.currentLookAheadX = Math.round(this.currentLookAheadX);
       this.currentLookAheadY = Math.round(this.currentLookAheadY);
       return;
@@ -166,7 +168,7 @@ export class CameraController implements Tickable {
 
     // Decay horizontal look-ahead when not moving horizontally, on wall slide, or inside deadzone
     if (isWallSliding || !movingHorizontally || inDeadzoneX) {
-      this.currentLookAheadX = this.move_cam_towards_target(this.currentLookAheadX, 0, this.lookAheadDecayX);
+      this.currentLookAheadX = this.get_next_approach_value(this.currentLookAheadX, 0, this.lookAheadDecayX);
     } else {
       // Build or reverse only while actively moving horizontally and outside the deadzone
       const facingX = runner_ctx.is_facing_right_side ? 1 : -1;
@@ -180,10 +182,10 @@ export class CameraController implements Tickable {
 
       if (reversing) {
         // decay through zero
-        this.currentLookAheadX = this.move_cam_towards_target(this.currentLookAheadX, 0, this.lookAheadDecayX);
+        this.currentLookAheadX = this.get_next_approach_value(this.currentLookAheadX, 0, this.lookAheadDecayX);
       } else {
         // build toward the held facing max
-        this.currentLookAheadX = this.move_cam_towards_target(this.currentLookAheadX, targetX, this.lookAheadStepX);
+        this.currentLookAheadX = this.get_next_approach_value(this.currentLookAheadX, targetX, this.lookAheadStepX);
       }
     }
 
@@ -209,7 +211,7 @@ export class CameraController implements Tickable {
       targetY = this.maxLookAheadY + this.airborneExtraY;
     }
 
-    this.currentLookAheadY = this.move_cam_towards_target(this.currentLookAheadY, targetY, this.lookAheadStepY);
+    this.currentLookAheadY = this.get_next_approach_value(this.currentLookAheadY, targetY, this.lookAheadStepY);
     this.currentLookAheadY = Math.round(
       this.clamp(
         this.currentLookAheadY,
