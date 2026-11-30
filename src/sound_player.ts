@@ -17,4 +17,5 @@ class SoundPlayer {
 }
 
 // lives at the top level of the module, not inside a class or function
+// global single instance
 export const soundPlayer = new SoundPlayer();
