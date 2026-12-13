@@ -24,7 +24,7 @@ import { GridDebug } from './debug_grid';
 import { CameraController } from './camera_controller';
 import { CameraDebug } from './camera_debug';
 import { SolidGridSystem } from './solid_grid_system';
-import { LevelBoundariesDebug } from './level_boundaries_debug';
+import { LevelEdgeElectric } from './level_edge_electric';
 import { brickDef } from './brick_type';
 import { spikeDef } from './spike_type';
 import { createDebugFont } from './debug_font';
@@ -56,7 +56,7 @@ export class GameplayTestScene2 extends Scene<GameContext> {
   private _camera_controller?: CameraController;
   private _camera_debug?: CameraDebug;
   private _grid?: GridDebug;
-  private _levelBoundaries?: LevelBoundariesDebug;
+  private _levelEdges?: LevelEdgeElectric;
   private _bricks: Actor[] = [];
   private _spikes: Actor[] = [];
   private _solid_grid_system?: SolidGridSystem;
@@ -219,15 +219,13 @@ export class GameplayTestScene2 extends Scene<GameContext> {
       this.add(this._grid);
     }
 
-    // level boundaries debug
-    if (!this._levelBoundaries) {
-      this._levelBoundaries = new LevelBoundariesDebug(
-        level_ctx.width_px,
-        level_ctx.height_px
-      );
-      
-	  this.add(this._levelBoundaries);
+    // electric level edges
+    if (!this._levelEdges) {
+      this._levelEdges = new LevelEdgeElectric();
+      this._levelEdges.ensureMaterial(this.engine);
+      this.add(this._levelEdges);
     }
+    this._levelEdges.setLevelSize(level_ctx.width_px, level_ctx.height_px);
 
     // camera
     if (!this._camera_controller) {
@@ -262,6 +260,7 @@ export class GameplayTestScene2 extends Scene<GameContext> {
 
   onPostUpdate(engine: Engine, elapsed: number): void {
     this._game_ctx.update(engine, elapsed);
+    this._levelEdges?.updateVisual(engine);
   }
 
   onDeactivate(): void {

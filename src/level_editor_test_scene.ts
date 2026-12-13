@@ -11,7 +11,7 @@ import {
 } from 'excalibur';
 import { GameContext, NATIVE_RESOLUTION } from './game_context';
 import { GridDebug } from './debug_grid';
-import { LevelBoundariesDebug } from './level_boundaries_debug';
+import { LevelEdgeElectric } from './level_edge_electric';
 import { createDebugFont } from './debug_font';
 import { DraculaColorScheme } from './dracula_color_scheme';
 import { NearestMouseToGrid } from './nearest_mouse_to_grid';
@@ -32,7 +32,7 @@ import { loadLevelFile, saveLevelFile } from './level_io';
 export class LevelEditorTestScene extends Scene<GameContext> {
   private _game_ctx!: GameContext;
   private _grid?: GridDebug;
-  private _levelBoundaries?: LevelBoundariesDebug;
+  private _levelEdges?: LevelEdgeElectric;
   private _titleLabel?: Label;
   private _shortcutHint?: Label;
   private _nearestMouse?: NearestMouseToGrid;
@@ -102,13 +102,16 @@ export class LevelEditorTestScene extends Scene<GameContext> {
       this.add(this._grid);
     }
 
-    // yellow level edge lines
-    if (!this._levelBoundaries) {
-      const widthPx = this._game_ctx.level_ctx.width_px;
-      const heightPx = this._game_ctx.level_ctx.height_px;
-      this._levelBoundaries = new LevelBoundariesDebug(widthPx, heightPx);
-      this.add(this._levelBoundaries);
+    // electric level edges
+    if (!this._levelEdges) {
+      this._levelEdges = new LevelEdgeElectric();
+      this._levelEdges.ensureMaterial(this.engine);
+      this.add(this._levelEdges);
     }
+    this._levelEdges.setLevelSize(
+      this._game_ctx.level_ctx.width_px,
+      this._game_ctx.level_ctx.height_px
+    );
 
     // rebuild visual solids from shared level data (scene instances are fresh each cycle)
     this.rebuildSolidActors();
@@ -202,6 +205,7 @@ export class LevelEditorTestScene extends Scene<GameContext> {
 
   onPostUpdate(engine: Engine, elapsed: number): void {
     this._game_ctx.update(engine, elapsed);
+    this._levelEdges?.updateVisual(engine);
   }
 
   onDeactivate(): void {
@@ -275,7 +279,7 @@ export class LevelEditorTestScene extends Scene<GameContext> {
 
   private syncLevelBoundsVisuals(): void {
     const level = this._game_ctx.level_ctx;
-    this._levelBoundaries?.setSize(level.width_px, level.height_px);
+    this._levelEdges?.setLevelSize(level.width_px, level.height_px);
     this._nearestMouse?.setLevelBounds(level.width_px, level.height_px);
   }
 
