@@ -12,16 +12,16 @@ out vec4 fragColor;
 // layered traveling sine waves along the edge
 // returns signed perpendicular offset from the true edge
 float waveOffset(float along, float time, float seed, float dir) {
-  float speed = 8.0 * dir;   // faster so the travel is obvious
+  float speed = 3.5 * dir;   // faster so the travel is obvious
 
   // primary long wave
-  float w1 = sin(along * 0.06 + time * speed + seed) * 5.5;
+  float w1 = sin(along * 0.2 + time * speed + seed) * 1.8;
 
   // secondary medium wave
-  float w2 = sin(along * 0.18 + time * speed * 1.4 + seed * 2.1) * 2.8;
+  float w2 = sin(along * 0.3 + time * speed * 4.0 + seed * 2.1) * 1.1;
 
   // small fast ripple
-  float w3 = sin(along * 0.55 + time * speed * 2.6 + seed * 3.7) * 1.0;
+  float w3 = sin(along * 0.8 + time * speed * 2.0 + seed * 3.7) * 0.8;
 
   return w1 + w2 + w3;
 }
@@ -39,7 +39,7 @@ void main() {
   float minD = min(min(dLeft, dRight), min(dTop, dBottom));
 
   // wider band so the waves have room to stick out
-  const float MAX_THICK = 16.0;
+  const float MAX_THICK = 20.0;
   if (minD > MAX_THICK || minD < -4.0) {
     fragColor = vec4(0.0);
     return;
@@ -58,7 +58,7 @@ void main() {
   }
 
   // two wave strands traveling in opposite directions
-  float off1 = waveOffset(along, time, 0.0, 1.0);
+  float off1 = waveOffset(along, time, 0.0, 1.2);
   float off2 = waveOffset(along, time * 1.15, 11.7, -1.0) * 0.75;
 
   float dist1 = abs(minD - off1);
@@ -70,9 +70,9 @@ void main() {
   float core  = max(core1, core2 * 0.7);
 
   // softer outer glow
-  float glow1 = 1.0 - smoothstep(0.0, 3.8, dist1);
-  float glow2 = 1.0 - smoothstep(0.0, 2.8, dist2);
-  float glow  = max(glow1, glow2 * 0.5);
+  float glow1 = 1.0 - smoothstep(0.0, 3.7, dist1);
+  float glow2 = 1.0 - smoothstep(0.0, 1.6, dist2);
+  float glow  = max(glow1, glow2 * 0.4);
 
   if (core + glow <= 0.01) {
     fragColor = vec4(0.0);
@@ -85,7 +85,7 @@ void main() {
   vec3 col = mix(glowCol, coreCol, core);
 
   // mild flicker
-  float flicker = 0.82 + 0.18 * sin(time * 22.0 + along * 0.07);
+  float flicker = 0.75 + 0.18 * sin(time * 22.0 + along * 0.07);
   col *= flicker;
 
   float alpha = max(core, glow * 0.5);
