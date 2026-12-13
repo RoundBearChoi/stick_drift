@@ -1,7 +1,7 @@
 #version 300 es
 precision highp float;
 
-uniform float u_time;
+uniform float u_time_ms;      // built-in, set every draw by Excalibur
 uniform vec2 u_quad_size;     // view size in world px
 uniform vec2 u_origin;        // world pos of view top-left
 uniform vec2 u_level_size;    // level width/height in world px
@@ -12,21 +12,23 @@ out vec4 fragColor;
 // layered traveling sine waves along the edge
 // returns signed perpendicular offset from the true edge
 float waveOffset(float along, float time, float seed, float dir) {
-  float speed = 3.8 * dir;
+  float speed = 8.0 * dir;   // faster so the travel is obvious
 
   // primary long wave
-  float w1 = sin(along * 0.07 + time * speed + seed) * 5.2;
+  float w1 = sin(along * 0.06 + time * speed + seed) * 5.5;
 
-  // secondary medium wave (different frequency / phase)
-  float w2 = sin(along * 0.22 + time * speed * 1.35 + seed * 2.1) * 2.6;
+  // secondary medium wave
+  float w2 = sin(along * 0.18 + time * speed * 1.4 + seed * 2.1) * 2.8;
 
-  // small fast ripple for a bit of electric energy
-  float w3 = sin(along * 0.65 + time * speed * 2.4 + seed * 3.7) * 0.9;
+  // small fast ripple
+  float w3 = sin(along * 0.55 + time * speed * 2.6 + seed * 3.7) * 1.0;
 
   return w1 + w2 + w3;
 }
 
 void main() {
+  float time = u_time_ms * 0.001;
+
   vec2 world = u_origin + v_uv * u_quad_size;
 
   float dLeft   = world.x;
@@ -56,8 +58,8 @@ void main() {
   }
 
   // two wave strands traveling in opposite directions
-  float off1 = waveOffset(along, u_time, 0.0, 1.0);
-  float off2 = waveOffset(along, u_time * 1.2, 11.7, -1.0) * 0.75;
+  float off1 = waveOffset(along, time, 0.0, 1.0);
+  float off2 = waveOffset(along, time * 1.15, 11.7, -1.0) * 0.75;
 
   float dist1 = abs(minD - off1);
   float dist2 = abs(minD - off2);
@@ -82,8 +84,8 @@ void main() {
   vec3 glowCol = vec3(0.35, 0.75, 1.0);
   vec3 col = mix(glowCol, coreCol, core);
 
-  // milder flicker so the wave motion stays readable
-  float flicker = 0.82 + 0.18 * sin(u_time * 18.0 + along * 0.08);
+  // mild flicker
+  float flicker = 0.82 + 0.18 * sin(time * 22.0 + along * 0.07);
   col *= flicker;
 
   float alpha = max(core, glow * 0.5);
