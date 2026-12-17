@@ -33,8 +33,8 @@ export class InputInterpreter {
     this.bindings.set(InputAction.MOVE_RIGHT, Keys.D);
     this.bindings.set(InputAction.MOVE_UP, Keys.W);
     this.bindings.set(InputAction.MOVE_DOWN, Keys.S);
-    this.bindings.set(InputAction.JUMP, Keys.J);
-    this.bindings.set(InputAction.TURBO, Keys.K);
+    this.bindings.set(InputAction.JUMP, Keys.K);
+    this.bindings.set(InputAction.TURBO, Keys.J);
   }
 
   /** called once per visual frame, before fixed update */
