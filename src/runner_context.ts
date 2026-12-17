@@ -29,9 +29,9 @@ export class RunnerContext {
   current_run_accel = 0;
 
   // turbo (additive speed while grounded + holding TURBO in run / run_accel)
-  get turbo_frames_per_step() { return 2; }
+  get turbo_frames_per_step() { return 3; }
   get turbo_speed_per_step() { return 1; }
-  get turbo_max() { return 3; }
+  get turbo_max() { return 4; }
   get turbo_decay_amount() { return 1; } // subtracted per fixed update when not holding
   turbo_hold_count = 0;
   current_turbo = 0;
