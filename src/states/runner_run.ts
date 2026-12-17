@@ -29,6 +29,7 @@ export class RunnerRun implements RunnerState {
   ): void {
     // leave ground → fall
     if (!runnerCtx.is_grounded) {
+      this.resetTurbo(runnerCtx);
       seedJumpRunMomentumFromRunAccel(runnerCtx);
       runnerCtx.air_run_update_count = 0;
       runner.queueNewState(new RunnerFall());
@@ -36,12 +37,14 @@ export class RunnerRun implements RunnerState {
     }
 
     if (input.wasPressed(InputAction.JUMP)) {
+      this.resetTurbo(runnerCtx);
       seedJumpRunMomentumFromRunAccel(runnerCtx);
       runner.queueNewState(new RunnerJump('ground'));
       return;
     }
 
     if (shouldEnterGroundDecel(input, runnerCtx)) {
+      this.resetTurbo(runnerCtx);
       runner.queueNewState(new RunnerDecel());
       return;
     }
@@ -60,8 +63,35 @@ export class RunnerRun implements RunnerState {
       runnerCtx.max_run_speed
     );
 
+    this.updateTurbo(input, runnerCtx);
+
     // only write intent — do not touch position here
     const dir = runnerCtx.is_facing_right_side ? 1 : -1;
-    runnerCtx.horizontal_move_buffer = dir * runnerCtx.current_run_accel;
+    const effective = runnerCtx.current_run_accel + runnerCtx.current_turbo;
+    runnerCtx.horizontal_move_buffer = dir * effective;
+  }
+
+  private updateTurbo(input: InputInterpreter, runnerCtx: RunnerContext): void {
+    if (input.isHeld(InputAction.TURBO)) {
+      runnerCtx.turbo_hold_count++;
+      if (runnerCtx.turbo_hold_count >= runnerCtx.turbo_frames_per_step) {
+        runnerCtx.turbo_hold_count = 0;
+        runnerCtx.current_turbo = Math.min(
+          runnerCtx.current_turbo + runnerCtx.turbo_speed_per_step,
+          runnerCtx.turbo_max
+        );
+      }
+    } else {
+      runnerCtx.turbo_hold_count = 0;
+      runnerCtx.current_turbo = Math.max(
+        0,
+        runnerCtx.current_turbo - runnerCtx.turbo_decay_amount
+      );
+    }
+  }
+
+  private resetTurbo(runnerCtx: RunnerContext): void {
+    runnerCtx.turbo_hold_count = 0;
+    runnerCtx.current_turbo = 0;
   }
 }
