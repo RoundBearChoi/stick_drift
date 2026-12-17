@@ -12,6 +12,7 @@ import {
   seedJumpRunMomentumFromStandstill,
   seedWallJumpFromSlide,
   tickWallJumpCoyote,
+  resetTurbo,
 } from '../runner_air_run';
 import { canEnterWallSlide } from '../runner_wall_slide_check';
 
@@ -39,6 +40,7 @@ export class RunnerFall implements RunnerState {
 
       // IMPORTANT: if jump is pressed right as runner is hitting ground, switch straight back to jump state instead of idle
       if (input.wasPressed(InputAction.JUMP)) {
+        resetTurbo(runnerCtx);
         seedJumpRunMomentumFromStandstill(runnerCtx);
         runner.queueNewState(new RunnerJump('ground'));
         return;
@@ -47,7 +49,7 @@ export class RunnerFall implements RunnerState {
       const left = input.isHeld(InputAction.MOVE_LEFT);
       const right = input.isHeld(InputAction.MOVE_RIGHT);
 
-      // held left/right on land → run accel, keep air momentum instead of resetting through idle
+      // held left/right on land → run accel, keep air momentum (and turbo) instead of resetting through idle
       if (right !== left) {
         runnerCtx.is_facing_right_side = right;
         runner.queueNewState(
@@ -56,6 +58,8 @@ export class RunnerFall implements RunnerState {
         return;
       }
 
+      // neutral land → clear turbo
+      resetTurbo(runnerCtx);
       runner.queueNewState(new RunnerIdle());
       return;
     }
@@ -65,6 +69,7 @@ export class RunnerFall implements RunnerState {
       input.wasPressed(InputAction.JUMP) &&
       runnerCtx.wall_jump_coyote_ticks_remaining > 0
     ) {
+      resetTurbo(runnerCtx);
       seedWallJumpFromSlide(runnerCtx);
       runnerCtx.current_wall_slide_down_accel = 0;
       runnerCtx.wall_slide_update_count = 0;
