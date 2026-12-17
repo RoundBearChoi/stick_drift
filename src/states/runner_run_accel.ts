@@ -18,7 +18,7 @@ export class RunnerRunAccel implements RunnerState {
 
   onEnter(runner: StickRunner, runnerCtx: RunnerContext): void {
     this._framesInState = 0;
-    console.log(`RUN_ACCEL enter, frame ${this._framesInState}`);
+    // console.log(`RUN_ACCEL enter, frame ${this._framesInState}`);
 
     runner.playAnimationForState(
       this.state_name,
