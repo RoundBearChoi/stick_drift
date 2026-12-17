@@ -11,9 +11,15 @@ import { RunnerDecel, shouldEnterGroundDecel } from './runner_decel';
 export class RunnerRunAccel implements RunnerState {
   readonly state_name = RunnerStateName.RUN_ACCEL;
 
+  // frames spent in this state (starts at 0)
+  private _framesInState = 0;
+
   constructor(private readonly _initial_run_accel = 0) {}
 
   onEnter(runner: StickRunner, runnerCtx: RunnerContext): void {
+    this._framesInState = 0;
+    console.log(`RUN_ACCEL enter, frame ${this._framesInState}`);
+
     runner.playAnimationForState(
       this.state_name,
       runnerCtx.run_accel_animation_tick_per_frames
@@ -35,6 +41,10 @@ export class RunnerRunAccel implements RunnerState {
     input: InputInterpreter,
     runnerCtx: RunnerContext
   ): void {
+    // log the frame we're currently on, then increment
+    console.log(`RUN_ACCEL frame ${this._framesInState}`);
+    this._framesInState++;
+
     // leave ground → fall
     if (!runnerCtx.is_grounded) {
       seedJumpRunMomentumFromRunAccel(runnerCtx);
