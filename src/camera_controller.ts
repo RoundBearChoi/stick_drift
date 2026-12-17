@@ -32,14 +32,14 @@ export class CameraController implements Tickable {
   targetOffsetY = -20; // this is negative because y increases downward in excalibur.
 
   // look-ahead tunables
-  maxLookAheadX = 60;
-  maxLookAheadY = 70;
+  maxLookAheadX = 100;
+  maxLookAheadY = 180;
   airborneExtraY = 20;
 
   lookAheadStepX = 2;
   lookAheadDecayX = 1;
-  lookAheadStepY = 3;
-  lookAheadDecayY = 2;
+  lookAheadStepY = 2;
+  lookAheadDecayY = 1;
 
   private _followTarget: Actor | null = null;
 
