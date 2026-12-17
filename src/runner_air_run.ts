@@ -61,6 +61,33 @@ export function seedWallJumpFromSlide(runnerCtx: RunnerContext): void {
   runnerCtx.wall_jump_coyote_ticks_remaining = 0;
 }
 
+export function updateTurbo(
+  input: InputInterpreter,
+  runnerCtx: RunnerContext
+): void {
+  if (input.isHeld(InputAction.TURBO)) {
+    runnerCtx.turbo_hold_count++;
+    if (runnerCtx.turbo_hold_count >= runnerCtx.turbo_frames_per_step) {
+      runnerCtx.turbo_hold_count = 0;
+      runnerCtx.current_turbo = Math.min(
+        runnerCtx.current_turbo + runnerCtx.turbo_speed_per_step,
+        runnerCtx.turbo_max
+      );
+    }
+  } else {
+    runnerCtx.turbo_hold_count = 0;
+    runnerCtx.current_turbo = Math.max(
+      0,
+      runnerCtx.current_turbo - runnerCtx.turbo_decay_amount
+    );
+  }
+}
+
+export function resetTurbo(runnerCtx: RunnerContext): void {
+  runnerCtx.turbo_hold_count = 0;
+  runnerCtx.current_turbo = 0;
+}
+
 function shouldApplyAirRunStep(runnerCtx: RunnerContext): boolean {
   const interval = Math.max(1, runnerCtx.jump_run_accel_interval);
   if (interval <= 1) return true;
@@ -113,7 +140,7 @@ function isOpposingCurrentMomentum(
 /**
  * call once per airborne fixed update after vertical / hang logic.
  * facing flips on input immediately unless wall-jump away-lock is live.
- * always writes horizontal_move_buffer from current_air_run_accel.
+ * always writes horizontal_move_buffer from current_air_run_accel + turbo.
  */
 export function applyAirRun(
   input: InputInterpreter,
@@ -168,5 +195,9 @@ export function applyAirRun(
     runnerCtx.wall_jump_away_ticks_remaining--;
   }
 
-  runnerCtx.horizontal_move_buffer = runnerCtx.current_air_run_accel;
+  updateTurbo(input, runnerCtx);
+
+  const dir = runnerCtx.is_facing_right_side ? 1 : -1;
+  runnerCtx.horizontal_move_buffer =
+    runnerCtx.current_air_run_accel + dir * runnerCtx.current_turbo;
 }
