@@ -10,6 +10,7 @@ import { RunnerIdle } from './states/runner_idle';
 import { RunnerColliderDebug } from './runner_collider_debug';
 import { RunnerJumpDebug } from './runner_jump_debug';
 import { RunnerFallDebug } from './runner_fall_debug';
+import { RunnerTurboDebug } from './runner_turbo_debug';
 import { assignZ } from './z_order';
 import { soundPlayer } from './sound_player';
 
@@ -32,6 +33,7 @@ export class StickRunner extends Actor implements Tickable {
   private _colliderDebug: RunnerColliderDebug | null = null;
   private _jumpDebug: RunnerJumpDebug | null = null;
   private _fallDebug: RunnerFallDebug | null = null;
+  private _turboDebug: RunnerTurboDebug | null = null;
 
   // rising-edge detection for land SFX
   private _wasGroundedForSound = true;
@@ -66,10 +68,12 @@ export class StickRunner extends Actor implements Tickable {
     // flip the render based on facing
     this.scale.x = scaleX;
 
-    // keep the debug box un-mirrored (collider is facing-independent)
-    if (this._colliderDebug)
-    {
-      this._colliderDebug?.syncDebugRenderToFacing(this.scale.x);
+    // keep the debug overlays un-mirrored (collider / turbo are facing-independent in world space)
+    if (this._colliderDebug) {
+      this._colliderDebug.syncDebugRenderToFacing(this.scale.x);
+    }
+    if (this._turboDebug) {
+      this._turboDebug.syncDebugRenderToFacing(this.scale.x);
     }
   }
 
@@ -210,6 +214,11 @@ export class StickRunner extends Actor implements Tickable {
       this._fallDebug = new RunnerFallDebug(this);
     }
     this._fallDebug.ensure(runnerCtx, gameCtx.settings_ctx);
+
+    if (!this._turboDebug) {
+      this._turboDebug = new RunnerTurboDebug(this);
+    }
+    this._turboDebug.ensure(runnerCtx, gameCtx.settings_ctx);
   }
 
   get currentFrameIndex(): number {
