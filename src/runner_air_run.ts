@@ -83,6 +83,39 @@ export function updateTurbo(
   }
 }
 
+/**
+ * Air-only turbo update: builds only while both a direction and TURBO are held.
+ * Releasing the direction key (even if TURBO stays held) starts decaying turbo.
+ */
+export function updateTurboInAir(
+  input: InputInterpreter,
+  runnerCtx: RunnerContext
+): void {
+  const left = input.isHeld(InputAction.MOVE_LEFT);
+  const right = input.isHeld(InputAction.MOVE_RIGHT);
+  const hasDirection = left !== right; // exactly one direction held
+  const holdingTurbo = input.isHeld(InputAction.TURBO);
+
+  if (holdingTurbo && hasDirection) {
+    // both required to build
+    runnerCtx.turbo_hold_count++;
+    if (runnerCtx.turbo_hold_count >= runnerCtx.turbo_frames_per_step) {
+      runnerCtx.turbo_hold_count = 0;
+      runnerCtx.current_turbo = Math.min(
+        runnerCtx.current_turbo + runnerCtx.turbo_speed_per_step,
+        runnerCtx.turbo_max
+      );
+    }
+  } else {
+    // release direction (or turbo) → decay
+    runnerCtx.turbo_hold_count = 0;
+    runnerCtx.current_turbo = Math.max(
+      0,
+      runnerCtx.current_turbo - runnerCtx.turbo_decay_amount
+    );
+  }
+}
+
 export function resetTurbo(runnerCtx: RunnerContext): void {
   runnerCtx.turbo_hold_count = 0;
   runnerCtx.current_turbo = 0;
@@ -195,7 +228,7 @@ export function applyAirRun(
     runnerCtx.wall_jump_away_ticks_remaining--;
   }
 
-  updateTurbo(input, runnerCtx);
+  updateTurboInAir(input, runnerCtx);
 
   const dir = runnerCtx.is_facing_right_side ? 1 : -1;
   runnerCtx.horizontal_move_buffer =
