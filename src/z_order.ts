@@ -1,7 +1,7 @@
 import { Actor } from 'excalibur';
 
 export const Z_ORDER = {
-  grid: 1,
+  debug_grid: 1,
   runner: 10,
   runner_vfx: 100,
   environment: 150,

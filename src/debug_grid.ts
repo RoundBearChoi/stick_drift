@@ -24,7 +24,7 @@ export class GridDebug extends Actor {
     super({
       name: 'GridSystem',
     });
-    assignZ(this, 'debug_graphics');
+    assignZ(this, 'debug_grid');
 
     this.cellSize = cellSize;
 
