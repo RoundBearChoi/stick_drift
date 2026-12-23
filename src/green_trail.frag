@@ -15,7 +15,7 @@ const float FALLOFF_POWER = 1.5; // 1 = linear. higher = the drop steepens towar
 const float COLOR_POWER = 1.3;   // bright green cools to the trail green
 const float RADIUS = 1.7;       // world px at birth
 const float GAIN = 1.2;
-const float PEAK_ALPHA = 0.45;   // fresh core starts more transparent
+const float PEAK_ALPHA = 0.375;   // fresh core starts more transparent
 
 void main() {
   if (u_count <= 0) {
