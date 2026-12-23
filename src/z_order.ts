@@ -2,9 +2,9 @@ import { Actor } from 'excalibur';
 
 export const Z_ORDER = {
   grid: 1,
-  environment: 5,
   runner: 10,
   runner_vfx: 100,
+  environment: 150,
   debug_graphics: 200,
   runner_shader_effects: 300,
   hud: 1000,
