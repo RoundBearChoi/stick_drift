@@ -15,7 +15,7 @@ export const Resources = {
 
   work_in_progress: new AsepriteResource('./res/sprites/work_in_progress.aseprite'),
 
-  brick_8x8: new AsepriteResource('./res/sprites/8x8_brick.aseprite'),
+  brick_8x8: new AsepriteResource('./res/sprites/8x8_brick_dark_gray.aseprite'),
   brick_16x16: new AsepriteResource('./res/sprites/16x16_brick_dark_gray.aseprite'),
   spikes_16x16: new AsepriteResource('./res/sprites/16x16_spikes.aseprite'),
 
