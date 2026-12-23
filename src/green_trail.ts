@@ -17,7 +17,7 @@ import { assignZ, Z_ORDER } from './z_order';
 import FRAGMENT from './green_trail.frag';
 
 export const MAX_PARTICLES = 100;
-export const PARTICLE_SIZE = 1.75;
+export const PARTICLE_SIZE = 1.0;
 export const PARTICLE_LIFE = 25; // ticks from progress 0 to 1
 const SPAWN_MAX_DIST = 20;
 const FADE_CUTOFF = 0.01;
