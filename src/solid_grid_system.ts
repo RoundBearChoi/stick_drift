@@ -133,14 +133,14 @@ cell (0, 0) is the top-left of the level. Indexes increase right and down, endin
   }
 
   isSolid(cellX: number, cellY: number): boolean {
-    // treating out-of-bounds as solid for now
+    // out-of-bounds is not solid — edges kill the runner via RunnerEdgeContactCheck
     if (
       cellX < 0 ||
-      cellX >= this.widthCells || // right of the level (top edge)
-      cellY < 0 || // above the level
-      cellY >= this.heightCells // below the level (bottom edge)
+      cellX >= this.widthCells ||
+      cellY < 0 ||
+      cellY >= this.heightCells
     ) {
-      return true;
+      return false;
     }
     return (this._arr_level_width_height[cellY * this.widthCells + cellX] & CELL_SOLID) !== 0;
   }
@@ -152,7 +152,7 @@ cell (0, 0) is the top-left of the level. Indexes increase right and down, endin
   }
 
   /**
-   * out-of-bounds is solid, but never a spike.
+   * out-of-bounds is never a spike (and is no longer solid).
    */
   hasFlag(cellX: number, cellY: number, flag: number): boolean {
     if (

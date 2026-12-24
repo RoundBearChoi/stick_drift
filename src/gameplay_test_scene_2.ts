@@ -17,6 +17,7 @@ import { RunnerMovementBufferResolve } from './runner_movement_buffer_resolve';
 import { RunnerGroundChecker } from './runner_ground_checker';
 import { RunnerWallSlideCheck } from './runner_wall_slide_check';
 import { RunnerSpikeContactCheck } from './runner_spike_contact';
+import { RunnerEdgeContactCheck } from './runner_edge_contact';
 import { OnRunnerDeath } from './on_runner_death';
 import { RunnerDeathVfx } from './runner_death_vfx';
 import { createBrick } from './brick_creator';
@@ -54,6 +55,7 @@ export class GameplayTestScene2 extends Scene<GameContext> {
   private _runner_ground_checker?: RunnerGroundChecker;
   private _wall_slide_check?: RunnerWallSlideCheck;
   private _spike_contact_check?: RunnerSpikeContactCheck;
+  private _edge_contact_check?: RunnerEdgeContactCheck;
   private _on_runner_death?: OnRunnerDeath;
   private _runner_death_vfx?: RunnerDeathVfx;
   private _camera_controller?: CameraController;
@@ -174,6 +176,11 @@ export class GameplayTestScene2 extends Scene<GameContext> {
       this._solid_grid_system
     );
 
+    this._edge_contact_check = new RunnerEdgeContactCheck(
+      this._stick_runner,
+      this._game_ctx
+    );
+
     if (!this._on_runner_death) {
       this._on_runner_death = new OnRunnerDeath(
         this._game_ctx,
@@ -257,6 +264,7 @@ export class GameplayTestScene2 extends Scene<GameContext> {
     this._game_ctx.register_tickable(this._run_dust);
     this._game_ctx.register_tickable(this._land_dust);
     this._game_ctx.register_tickable(this._spike_contact_check);
+    this._game_ctx.register_tickable(this._edge_contact_check);
     this._game_ctx.register_tickable(this._runner_death_vfx);
     this._game_ctx.register_tickable(this._runner_state_switcher);
     this._game_ctx.register_tickable(this._on_runner_death);
@@ -276,6 +284,7 @@ export class GameplayTestScene2 extends Scene<GameContext> {
     if (this._runner_ground_checker)		{ this._game_ctx.remove_tickable(this._runner_ground_checker); }
     if (this._wall_slide_check)				{ this._game_ctx.remove_tickable(this._wall_slide_check); }
     if (this._spike_contact_check)			{ this._game_ctx.remove_tickable(this._spike_contact_check); }
+    if (this._edge_contact_check)			{ this._game_ctx.remove_tickable(this._edge_contact_check); }
     if (this._runner_death_vfx)				{ this._game_ctx.remove_tickable(this._runner_death_vfx); }
     if (this._on_runner_death)				{ this._game_ctx.remove_tickable(this._on_runner_death); }
     if (this._green_trail)					{ this._game_ctx.remove_tickable(this._green_trail);	this._green_trail.clear_green_trail(); }

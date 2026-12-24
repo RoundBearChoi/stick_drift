@@ -19,7 +19,7 @@ const VIEW_QUAD = new Rectangle({
 /**
  * Full-view camera-following quad that draws jagged electric lines
  * on the four level edges via a custom fragment shader.
- * Pure visual for now — no kill logic.
+ * Pure visual — kill logic lives in RunnerEdgeContactCheck.
  */
 export class LevelEdgeElectric extends Actor {
   private _material: Material | null = null;
