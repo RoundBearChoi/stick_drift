@@ -10,6 +10,7 @@ import {
   armWallJumpCoyote,
   clearWallJumpCoyote,
   seedWallJumpFromSlide,
+  resetTurbo,
 } from '../runner_air_run';
 import { transferUpVectorAcrossWallSlide } from '../up_vector_wall_slide_transfer';
 import { transferDownVectorAcrossWallSlide } from '../down_vector_wall_slide_transfer';
@@ -43,6 +44,9 @@ export class RunnerWallSlide implements RunnerState {
     runnerCtx.horizontal_move_buffer = 0;
     runnerCtx.wall_jump_away_ticks_remaining = 0;
     clearWallJumpCoyote(runnerCtx);
+
+    // hard zero turbo on wall slide — constrained state should not carry free horizontal boost
+    resetTurbo(runnerCtx);
 
     // leftover free-fall becomes wall-slide-down.
     // climb still wins — no down energy while wall-slide-up remains.
