@@ -19,6 +19,7 @@ export enum EditorMode {
 }
 
 export enum ObjectCategory {
+  RunnerStart = 'runner_start',
   Bricks = 'bricks',
   Spikes = 'spikes',
 }
@@ -36,13 +37,13 @@ declare class and its starting state.
 EditorModeOverlay has fields (its own variables).
 Label, EditorMode, ObjectCategory, BrickType, and so on are types. They describe what those fields are allowed to hold. They are not the variables themselves.
 ie. _mode must always be an EditorMode. it starts as PlaceObjects.
-ie. _category must always be an ObjectCategory. it starts as Bricks.
+ie. _category must always be an ObjectCategory. it starts as RunnerStart.
 ie. label may be a Label or undefined. both are ok.
 */
 export class EditorModeOverlay {
   private label?: Label; // ? marks label as optional. field may be a Label or undefined
   private _mode: EditorMode = EditorMode.PlaceObjects;
-  private _category: ObjectCategory = ObjectCategory.Bricks;
+  private _category: ObjectCategory = ObjectCategory.RunnerStart;
   private _brickType: BrickType = DEFAULT_BRICK_TYPE; // same as _brickType: BrickType = BrickType.Brick16x16 but we wanna be consistent with DEFAULT_BRICK_TYPE across all code
   private _spikeType: SpikeType = DEFAULT_SPIKE_TYPE;
   private _spikeFacing: SpikeFacing = DEFAULT_SPIKE_FACING;
@@ -144,9 +145,12 @@ export class EditorModeOverlay {
   }
 
   private formatText(): string {
-    // right now we only have bricks and spikes
-    const typeLabel = this._category === ObjectCategory.Bricks ?
-      this._brickType : this._spikeType;
+    const typeLabel =
+      this._category === ObjectCategory.Bricks
+        ? this._brickType
+        : this._category === ObjectCategory.Spikes
+          ? this._spikeType
+          : '—'; // RunnerStart has no type
 
     return [
       `[0] MODE : ${this._mode.toUpperCase()}`,

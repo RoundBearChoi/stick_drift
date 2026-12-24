@@ -53,6 +53,12 @@ export class LevelContext {
   bricks: arrBrickPlacement[] = [];
   spikes: arrSpikePlacement[] = []; // authoritative list of spikes for the current level.
 
+  /**
+   * unique runner start position (world-space top-left style).
+   * null until placed. placing always replaces the existing one.
+   */
+  runnerStart: { x: number; y: number } | null = null;
+
   // 0 is falsy in JavaScript so we start at 1 — 'if (id)' or 'id || fallback' would treat 0 as missing
   private _nextId = 1;
 
@@ -67,6 +73,7 @@ export class LevelContext {
   clear_level_elements(): void {
     this.bricks.length = 0;
     this.spikes.length = 0;
+    this.runnerStart = null;
   }
 
   /**
@@ -77,7 +84,8 @@ export class LevelContext {
     width_cells: number,
     height_cells: number,
     bricks: readonly { x: number; y: number; type: BrickType }[],
-    spikes: readonly { x: number; y: number; type: SpikeType; facing: SpikeFacing }[]
+    spikes: readonly { x: number; y: number; type: SpikeType; facing: SpikeFacing }[],
+    runnerStart: { x: number; y: number } | null = null
   ): void {
     this.width_cells = width_cells;
     this.height_cells = height_cells;
@@ -93,6 +101,8 @@ export class LevelContext {
 	for (const s of spikes) {
       this.addSpike(s.x, s.y, s.type, s.facing);
     }
+
+    this.runnerStart = runnerStart;
   }
 
   addBrick(
@@ -129,6 +139,14 @@ export class LevelContext {
 	this.spikes.push(placed);
     
 	return placed;
+  }
+
+  setRunnerStart(x: number, y: number): void {
+    this.runnerStart = { x, y };
+  }
+
+  clearRunnerStart(): void {
+    this.runnerStart = null;
   }
 
   /**

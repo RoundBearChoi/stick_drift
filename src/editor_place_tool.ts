@@ -17,13 +17,14 @@ import { NearestMouseToGrid } from './nearest_mouse_to_grid';
  * you can't put spike data on a brick object, or brick data on a spike object
  */
 export type EditorPlacedObject =
+  | { category: ObjectCategory.RunnerStart; array: { x: number; y: number } }
   | { category: ObjectCategory.Bricks; array: arrBrickPlacement }
   | { category: ObjectCategory.Spikes; array: arrSpikePlacement };
 
 export type SnapCell = { x: number; y: number };
 
 export class EditorPlaceTool {
-  activeCategory: ObjectCategory = ObjectCategory.Bricks;
+  activeCategory: ObjectCategory = ObjectCategory.RunnerStart;
   activeBrickType: BrickType = DEFAULT_BRICK_TYPE;
   activeSpikeType: SpikeType = DEFAULT_SPIKE_TYPE;
   activeSpikeFacing: SpikeFacing = DEFAULT_SPIKE_FACING;
@@ -78,9 +79,14 @@ export class EditorPlaceTool {
   /**
    * cells that a release would actually place right now.
    * empty when not holding, or when the start cell itself is illegal.
+   * RunnerStart is always a single cell.
    */
   previewCells(): SnapCell[] {
     if (!this.holding || !this.start) return [];
+
+    if (this.dragCategory === ObjectCategory.RunnerStart) {
+      return this.canPlaceAt(this.start.x, this.start.y) ? [this.start] : [];
+    }
 
     const end = this.currentSnap() ?? this.start;
     const horizontal =
@@ -126,14 +132,18 @@ export class EditorPlaceTool {
 
     if (placedCount > 0) {
       const level = this.gameCtx.level_ctx;
-      const kind =
-        this.dragCategory === ObjectCategory.Spikes
-          ? `spike ${this.dragSpikeType}`
-          : this.dragBrickType;
-      const total =
-        this.dragCategory === ObjectCategory.Spikes
-          ? level.spikes.length
-          : level.bricks.length;
+      let kind: string;
+      let total: number;
+      if (this.dragCategory === ObjectCategory.RunnerStart) {
+        kind = 'runner start';
+        total = level.runnerStart ? 1 : 0;
+      } else if (this.dragCategory === ObjectCategory.Spikes) {
+        kind = `spike ${this.dragSpikeType}`;
+        total = level.spikes.length;
+      } else {
+        kind = this.dragBrickType;
+        total = level.bricks.length;
+      }
       console.log(
         `placed ${placedCount} ${kind} along line -- total ${total}`
       );
@@ -149,6 +159,7 @@ export class EditorPlaceTool {
   }
 
   private stepAlong(horizontal: boolean): number {
+    if (this.dragCategory === ObjectCategory.RunnerStart) return 1;
     const size =
       this.dragCategory === ObjectCategory.Spikes
         ? spikeDef(this.dragSpikeType)
@@ -158,6 +169,9 @@ export class EditorPlaceTool {
 
   private canPlaceAt(x: number, y: number): boolean {
     const level = this.gameCtx.level_ctx;
+    if (this.dragCategory === ObjectCategory.RunnerStart) {
+      return level.isPointInside(x, y);
+    }
     if (this.dragCategory === ObjectCategory.Spikes) {
       return level.canPlaceSpike(x, y, this.dragSpikeType);
     }
@@ -166,6 +180,12 @@ export class EditorPlaceTool {
 
   private placeAt(x: number, y: number): void {
     const level = this.gameCtx.level_ctx;
+
+    if (this.dragCategory === ObjectCategory.RunnerStart) {
+      level.setRunnerStart(x, y);
+      this.onPlaced({ category: ObjectCategory.RunnerStart, array: { x, y } });
+      return;
+    }
 
     if (this.dragCategory === ObjectCategory.Spikes) {
       const placed = level.addSpike(

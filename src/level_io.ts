@@ -34,6 +34,7 @@ export interface LevelFile {
   height_cells: number;
   bricks: LevelFileBrick[];
   spikes: LevelFileSpike[];
+  runner_start?: { x: number; y: number } | null;
 }
 
 interface LevelFilePickerType {
@@ -86,6 +87,7 @@ export function toLevelFile(level_ctx: LevelContext): LevelFile {
       type: s.type,
       facing: s.facing,
     })),
+    runner_start: level_ctx.runnerStart,
   };
 }
 
@@ -103,6 +105,7 @@ export function serializeLevel(level_ctx: LevelContext): string {
       type: s.type,
       facing: FACING_NAMES[s.facing],
     })),
+    runner_start: file.runner_start,
   };
   return JSON.stringify(raw, null, 2) + '\n';
 }
@@ -130,6 +133,7 @@ export function parseLevelFile(text: string): LevelFile {
   const height_cells = expectPositiveInt(raw.height_cells, 'height_cells');
   const bricks = expectArray(raw.bricks, 'bricks').map((item, i) => parseBrick(item, i));
   const spikes = expectArray(raw.spikes, 'spikes').map((item, i) => parseSpike(item, i));
+  const runner_start = parseOptionalRunnerStart(raw.runner_start);
 
   return {
     format: LEVEL_FILE_FORMAT,
@@ -138,6 +142,7 @@ export function parseLevelFile(text: string): LevelFile {
     height_cells,
     bricks,
     spikes,
+    runner_start,
   };
 }
 
@@ -286,6 +291,14 @@ function parseSpike(item: unknown, index: number): LevelFileSpike {
     type: expectSpikeType(item.type, `spikes[${index}].type`),
     facing: expectFacing(item.facing, `spikes[${index}].facing`),
   };
+}
+
+function parseOptionalRunnerStart(value: unknown): { x: number; y: number } | null {
+  if (value == null) return null;
+  if (!isRecord(value)) return null;
+  if (typeof value.x !== 'number' || typeof value.y !== 'number') return null;
+  if (!Number.isFinite(value.x) || !Number.isFinite(value.y)) return null;
+  return { x: value.x, y: value.y };
 }
 
 function expectBrickType(value: unknown, label: string): BrickType {

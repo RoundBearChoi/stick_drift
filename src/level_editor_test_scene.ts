@@ -8,6 +8,7 @@ import {
   CoordPlane,
   TransformComponent,
   TextAlign,
+  Line,
 } from 'excalibur';
 import { GameContext, NATIVE_RESOLUTION } from './game_context';
 import { GridDebug } from './debug_grid';
@@ -46,6 +47,7 @@ export class LevelEditorTestScene extends Scene<GameContext> {
   private _rotateTool?: EditorRotateTool;
   private _brickActors = new Map<number, Actor>(); // visual brick actors are keyed by placement id
   private _spikeActors = new Map<number, Actor>(); // visual spike actors are keyed by placement id
+  private _runnerStartMarker?: Actor;
   private _ioBusy = false;
   private readonly _onKeyDown = (e: KeyboardEvent): void => {
     this.handleSaveLoadKey(e);
@@ -180,6 +182,9 @@ export class LevelEditorTestScene extends Scene<GameContext> {
 
     // file dialogs need the keydown turn itself. wasPressed in onPreUpdate is too late.
     window.addEventListener('keydown', this._onKeyDown);
+
+    this.ensureRunnerStartMarker();
+    this.updateRunnerStartMarkerFromLevel();
   }
 
   onPreUpdate(engine: Engine): void {
@@ -300,13 +305,15 @@ export class LevelEditorTestScene extends Scene<GameContext> {
         file.width_cells,
         file.height_cells,
         file.bricks,
-        file.spikes
+        file.spikes,
+        file.runner_start ?? null
       );
 
       this._selectTool?.clear();
       this._placeTool?.cancelDrag();
       this._nearestMouse?.setGuideDots([]);
       this.rebuildSolidActors();
+      this.updateRunnerStartMarkerFromLevel();
       this.syncLevelBoundsVisuals();
 
       console.log(
@@ -348,11 +355,63 @@ export class LevelEditorTestScene extends Scene<GameContext> {
   }
 
   private spawnPlacedObject(obj: EditorPlacedObject): void {
+    if (obj.category === ObjectCategory.RunnerStart) {
+      this.updateRunnerStartMarker(obj.array.x, obj.array.y);
+      return;
+    }
     if (obj.category === ObjectCategory.Spikes) {
       this.spawnSpikeActor(obj.array);
       return;
     }
     this.spawnBrickActor(obj.array);
+  }
+
+  private ensureRunnerStartMarker(): void {
+    if (this._runnerStartMarker) return;
+
+    this._runnerStartMarker = new Actor({
+      name: 'runner-start-marker',
+      pos: vec(0, 0),
+    });
+
+    const green = DraculaColorScheme.green;
+    this._runnerStartMarker.graphics.add(
+      new Line({
+        start: vec(-8, -8),
+        end: vec(8, 8),
+        color: green,
+        thickness: 2,
+      })
+    );
+    this._runnerStartMarker.graphics.add(
+      new Line({
+        start: vec(8, -8),
+        end: vec(-8, 8),
+        color: green,
+        thickness: 2,
+      })
+    );
+
+    assignZ(this._runnerStartMarker, 'hud');
+    this._runnerStartMarker.graphics.visible = false;
+    this.add(this._runnerStartMarker);
+  }
+
+  private updateRunnerStartMarker(x: number, y: number): void {
+    this.ensureRunnerStartMarker();
+    if (!this._runnerStartMarker) return;
+    this._runnerStartMarker.pos.x = x;
+    this._runnerStartMarker.pos.y = y;
+    this._runnerStartMarker.graphics.visible = true;
+  }
+
+  private updateRunnerStartMarkerFromLevel(): void {
+    const start = this._game_ctx.level_ctx.runnerStart;
+    if (start) {
+      this.updateRunnerStartMarker(start.x, start.y);
+    } else if (this._runnerStartMarker) {
+      this._runnerStartMarker.graphics.visible = false;
+    }
   }
 
   private spawnBrickActor(placed: arrBrickPlacement): void {
@@ -425,6 +484,8 @@ export class LevelEditorTestScene extends Scene<GameContext> {
     for (const s of this._game_ctx.level_ctx.spikes) {
       this.spawnSpikeActor(s);
     }
+
+    this.updateRunnerStartMarkerFromLevel();
   }
 }
 
