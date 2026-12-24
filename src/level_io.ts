@@ -3,7 +3,7 @@ import { BrickType, BRICK_TYPES } from './brick_type';
 import { SpikeFacing, SpikeType, SPIKE_TYPES } from './spike_type';
 
 export const LEVEL_FILE_FORMAT = 'stick_drift_level';
-export const LEVEL_FILE_VERSION = 1;
+export const LEVEL_FILE_VERSION = 1; // highly likely that saved files outlive game versions, so we keep a separate number
 
 const LEVEL_FILE_TYPES = [
   {
