@@ -7,6 +7,7 @@ import {
   Label,
   CoordPlane,
   TransformComponent,
+  Vector,
 } from 'excalibur';
 import { GameContext } from './game_context';
 import { StickRunner } from './stick_runner';
@@ -41,6 +42,9 @@ import {
 
 const DEFAULT_LEVEL_FILENAME = 'default_level.json';
 
+/** used only when the loaded level has no runner_start */
+const FALLBACK_RUNNER_SPAWN = vec(320, 280);
+
 export class GameplayTestScene2 extends Scene<GameContext> {
   private _game_ctx!: GameContext;
   private _stick_runner?: StickRunner;
@@ -52,7 +56,6 @@ export class GameplayTestScene2 extends Scene<GameContext> {
   private _spike_contact_check?: RunnerSpikeContactCheck;
   private _on_runner_death?: OnRunnerDeath;
   private _runner_death_vfx?: RunnerDeathVfx;
-  private readonly _runner_spawn = vec(320, 280);
   private _camera_controller?: CameraController;
   private _camera_debug?: CameraDebug;
   private _grid?: GridDebug;
@@ -101,6 +104,7 @@ export class GameplayTestScene2 extends Scene<GameContext> {
         height_cells: 90,
         bricks: [],
         spikes: [],
+        runner_start: null,
       };
     }
 
@@ -109,7 +113,8 @@ export class GameplayTestScene2 extends Scene<GameContext> {
       levelFile.width_cells,
       levelFile.height_cells,
       levelFile.bricks,
-      levelFile.spikes
+      levelFile.spikes,
+      levelFile.runner_start ?? null
     );
     
 	console.log(
@@ -124,7 +129,7 @@ export class GameplayTestScene2 extends Scene<GameContext> {
     // stick runner
     if (!this._stick_runner) {
       this._stick_runner = new StickRunner({
-        pos: this._runner_spawn.clone(),
+        pos: this.currentSpawnPos(),
       });
       
 	  this.add(this._stick_runner);
@@ -279,11 +284,18 @@ export class GameplayTestScene2 extends Scene<GameContext> {
     if (this._camera_controller)			{ this._game_ctx.remove_tickable(this._camera_controller); }
   }
 
+  /** current spawn from level_ctx.runnerStart, or the hard-coded fallback */
+  private currentSpawnPos(): Vector {
+    const start = this._game_ctx.level_ctx.runnerStart;
+    if (start) return vec(start.x, start.y);
+    return FALLBACK_RUNNER_SPAWN.clone();
+  }
+
   /** runner + camera only. solids stay; they come from level_ctx. */
   private resetGameplay(): void {
     if (!this._stick_runner) return;
 
-    this._stick_runner.resetRunner(this._game_ctx, this._runner_spawn);
+    this._stick_runner.resetRunner(this._game_ctx, this.currentSpawnPos());
     this._runner_death_vfx?.clear_runner_death_vfx();
     this._green_trail?.clear_green_trail();
     this._run_dust?.clear_run_dust();
