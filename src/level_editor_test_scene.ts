@@ -28,6 +28,7 @@ import { arrBrickPlacement, arrSpikePlacement } from './level_context';
 import { SpikeFacing, SpikeType, spikeDef } from './spike_type';
 import { assignZ } from './z_order';
 import { loadLevelFile, saveLevelFile } from './level_io';
+import { resizeLevel } from './level_resize';
 
 export class LevelEditorTestScene extends Scene<GameContext> {
   private _game_ctx!: GameContext;
@@ -78,10 +79,10 @@ export class LevelEditorTestScene extends Scene<GameContext> {
       this.add(this._titleLabel);
     }
 
-    // save / load hint. right-aligned so both lines share the screen edge.
+    // save / load / resize hint. right-aligned so both lines share the screen edge.
     if (!this._shortcutHint) {
       this._shortcutHint = new Label({
-        text: '[SHIFT+S] SAVE SCENE\n[SHIFT+L] LOAD SCENE',
+        text: '[SHIFT+S] SAVE SCENE\n[SHIFT+L] LOAD SCENE\n[SHIFT+R] RESIZE LEVEL',
         pos: vec(NATIVE_RESOLUTION.width - 8, 8),
         font: createDebugFont(TextAlign.Right),
       });
@@ -225,6 +226,14 @@ export class LevelEditorTestScene extends Scene<GameContext> {
   private handleSaveLoadKey(e: KeyboardEvent): void {
     if (e.repeat || this._ioBusy) return;
     if (!e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+
+    if (e.code === 'KeyR') {
+      e.preventDefault();
+      e.stopPropagation();
+      this.resizeLevelFromPrompt();
+      return;
+    }
+
     if (e.code !== 'KeyS' && e.code !== 'KeyL') return;
 
     e.preventDefault();
@@ -235,6 +244,37 @@ export class LevelEditorTestScene extends Scene<GameContext> {
     void job.finally(() => {
       this._ioBusy = false;
     });
+  }
+
+  private resizeLevelFromPrompt(): void {
+    const level = this._game_ctx.level_ctx;
+    const current = `${level.width_cells}x${level.height_cells}`;
+    const raw = window.prompt('Level size in cells (width x height):', current);
+    if (raw === null) return; // cancelled
+
+    const parsed = parseSizeInput(raw);
+    if (!parsed) {
+      window.alert('Invalid size. Use positive integers in the form "160x90".');
+      return;
+    }
+
+    const { width, height } = parsed;
+    if (width === level.width_cells && height === level.height_cells) return;
+
+    try {
+      const removedIds = resizeLevel(level, width, height);
+      if (removedIds.length > 0) {
+        this.removeSolidActors(removedIds);
+      }
+      this.syncLevelBoundsVisuals();
+      console.log(
+        `resized level to ${width}x${height} cells` +
+          (removedIds.length > 0 ? ` (removed ${removedIds.length} out-of-bounds)` : '')
+      );
+    } catch (err) {
+      console.error('level resize failed', err);
+      window.alert('Resize failed. See console.');
+    }
   }
 
   private async saveLevel(): Promise<void> {
@@ -253,8 +293,8 @@ export class LevelEditorTestScene extends Scene<GameContext> {
   private async load_level_to_level_ctx(): Promise<void> {
     try {
       const file = await loadLevelFile();
-      
-	  if (!file) return;
+
+      if (!file) return;
 
       this._game_ctx.level_ctx.replaceAll(
         file.width_cells,
@@ -262,14 +302,14 @@ export class LevelEditorTestScene extends Scene<GameContext> {
         file.bricks,
         file.spikes
       );
-      
-	  this._selectTool?.clear();
+
+      this._selectTool?.clear();
       this._placeTool?.cancelDrag();
       this._nearestMouse?.setGuideDots([]);
       this.rebuildSolidActors();
       this.syncLevelBoundsVisuals();
-      
-	  console.log(
+
+      console.log(
         `loaded level (${file.bricks.length} bricks, ${file.spikes.length} spikes)`
       );
     } catch (err) {
@@ -386,4 +426,14 @@ export class LevelEditorTestScene extends Scene<GameContext> {
       this.spawnSpikeActor(s);
     }
   }
+}
+
+function parseSizeInput(raw: string): { width: number; height: number } | null {
+  const m = raw.trim().match(/^(\d+)\s*[xX]\s*(\d+)$/);
+  if (!m) return null;
+  const width = Number(m[1]);
+  const height = Number(m[2]);
+  if (!Number.isInteger(width) || width <= 0) return null;
+  if (!Number.isInteger(height) || height <= 0) return null;
+  return { width, height };
 }
