@@ -23,6 +23,9 @@ export const Resources = {
 
   land_dust: new ImageSource('./res/sprites/land_dust.png'),
 
+  editor_green_dot: new ImageSource('./res/sprites/editor_green_dot.png'),
+  editor_runner_start_x: new ImageSource('./res/sprites/editor_runner_start_x.png'),
+
   jump_sound: new Sound('./res/sounds/jump.wav'),
   land_sound: new Sound('./res/sounds/land.wav'),
 } as const;
@@ -44,6 +47,8 @@ loader.addResource(Resources.brick_16x16);
 loader.addResource(Resources.spikes_16x16);
 loader.addResource(Resources.run_dust);
 loader.addResource(Resources.land_dust);
+loader.addResource(Resources.editor_green_dot);
+loader.addResource(Resources.editor_runner_start_x);
 loader.addResource(Resources.jump_sound);
 loader.addResource(Resources.land_sound);
 

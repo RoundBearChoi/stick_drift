@@ -3,8 +3,8 @@ import {
   Engine,
   vec,
 } from 'excalibur';
+import { Resources } from './resources';
 import { CELL_SIZE } from './solid_grid_system';
-import { DraculaColorScheme } from './dracula_color_scheme';
 import { getEditorWorldPos } from './editor_world_pos';
 import { assignZ } from './z_order';
 
@@ -15,9 +15,6 @@ import { assignZ } from './z_order';
  * (no clamping — simply not drawn).
  */
 export class NearestMouseToGrid extends Actor {
-  private readonly _radius = 3;
-  private readonly _color = DraculaColorScheme.green;
-
   /** false until we observe a real mouse move */
   private _followMouse = false;
 
@@ -42,32 +39,28 @@ export class NearestMouseToGrid extends Actor {
     });
     assignZ(this, 'debug_graphics');
 
-    // required so Excalibur does not cull an actor with no size/graphics
+    const sprite = Resources.editor_green_dot.toSprite();
+    const half = sprite.width / 2;
+
+    // required so Excalibur does not cull an actor with no persistent graphic
     this.graphics.forceOnScreen = true;
 
     this.graphics.onPostDraw = (ctx) => {
-      // guide dots are already inside the level; keep them visible even if
-      // the live cursor itself has gone outside the bounds
+      // guide dots for a place-drag line (still drawn when the live cursor is outside)
       for (const cell of this._guideDots) {
         if (
           this._isInsideLevel &&
           cell.x === this.pos.x &&
           cell.y === this.pos.y
         ) {
-          continue; // live cursor circle already covers this cell
+          continue; // live cursor already covers this cell
         }
-        ctx.drawCircle(
-          vec(cell.x - this.pos.x, cell.y - this.pos.y),
-          this._radius,
-          this._color
-        );
+        sprite.draw(ctx, cell.x - this.pos.x - half, cell.y - this.pos.y - half);
       }
 
-      // only draw the follow-mouse circle when the snap point is inside the level
+      // live cursor, centered on the snap point
       if (!this._isInsideLevel) return;
-
-      // draw in local space (circle sits on the actor’s own position)
-      ctx.drawCircle(vec(0, 0), this._radius, this._color);
+      sprite.draw(ctx, -half, -half);
     };
   }
 
@@ -144,5 +137,6 @@ export class NearestMouseToGrid extends Actor {
       this.pos.y >= 0 &&
       this.pos.x < this._levelWidthPx &&
       this.pos.y < this._levelHeightPx;
+
   }
 }

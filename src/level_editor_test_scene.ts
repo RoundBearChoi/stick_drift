@@ -8,9 +8,9 @@ import {
   CoordPlane,
   TransformComponent,
   TextAlign,
-  Canvas,
 } from 'excalibur';
 import { GameContext, NATIVE_RESOLUTION } from './game_context';
+import { Resources } from './resources';
 import { GridDebug } from './debug_grid';
 import { LevelEdgeElectric } from './level_edge_electric';
 import { createDebugFont } from './debug_font';
@@ -369,34 +369,14 @@ export class LevelEditorTestScene extends Scene<GameContext> {
   private ensureRunnerStartMarker(): void {
     if (this._runnerStartMarker) return;
 
-    const size = 16;
-    const green = DraculaColorScheme.green.toString();
-
-    const xGraphic = new Canvas({
-      width: size,
-      height: size,
-      cache: true,
-      draw: (ctx) => {
-        ctx.strokeStyle = green;
-        ctx.lineWidth = 2;
-        ctx.lineCap = 'square';
-        // two diagonals, inset so the stroke stays fully inside the canvas
-        ctx.beginPath();
-        ctx.moveTo(2, 2);
-        ctx.lineTo(size - 2, size - 2);
-        ctx.moveTo(size - 2, 2);
-        ctx.lineTo(2, size - 2);
-        ctx.stroke();
-      },
-    });
-
     this._runnerStartMarker = new Actor({
       name: 'runner-start-marker',
       pos: vec(0, 0),
     });
 
-    this._runnerStartMarker.graphics.use(xGraphic);
-    // center the 16x16 canvas on the snap point
+    const sprite = Resources.editor_runner_start_x.toSprite();
+    this._runnerStartMarker.graphics.use(sprite);
+    // center the 16x16 X on the snap point (matches runner bottom-center pivot)
     this._runnerStartMarker.graphics.anchor = vec(0.5, 0.5);
 
     assignZ(this._runnerStartMarker, 'hud');
