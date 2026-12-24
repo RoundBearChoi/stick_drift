@@ -95,7 +95,7 @@ export class EditorModeOverlay {
     if (engine.input.keyboard.wasPressed(Keys.Digit2)) {
       this.cycleType();
     }
-    if (isShiftHeld(engine) && engine.input.keyboard.wasPressed(Keys.R)) {
+    if (isShiftHeld(engine) && engine.input.keyboard.wasPressed(Keys.F)) {
       this.cycleSpikeFacing();
     }
   }
@@ -156,7 +156,7 @@ export class EditorModeOverlay {
       `[0] MODE : ${this._mode.toUpperCase()}`,
       `[1] OBJECT CATEGORY : ${this._category.toUpperCase()}`,
       `[2] TYPE : ${typeLabel}`,
-      `[SHIFT+R] SPIKE FACING : ${spikeFacingLabel(this._spikeFacing)}`,
+      `[SHIFT+F] SPIKE FACING : ${spikeFacingLabel(this._spikeFacing)}`,
     ].join('\n');
   }
 }

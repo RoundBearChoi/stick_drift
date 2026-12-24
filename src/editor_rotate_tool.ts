@@ -11,7 +11,7 @@ export class EditorRotateTool {
 
   handle(engine: Engine): void {
     if (!isShiftHeld(engine)) return;
-    if (!engine.input.keyboard.wasPressed(Keys.R)) return;
+    if (!engine.input.keyboard.wasPressed(Keys.F)) return;
 
     const arrSelected = this.getSelected();
     let rotated = 0;
