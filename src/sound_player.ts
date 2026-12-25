@@ -12,11 +12,11 @@ class SoundPlayer {
 
   playLand(): void {
     // lower / stiffer tone
-    void Resources.land_sound.play(1.0);
+    void Resources.land_sound.play(0.9);
   }
 
   playBloodSplat(): void {
-    void Resources.blood_splat.play(0.8);
+    void Resources.blood_splat.play(0.85);
   }
 }
 
