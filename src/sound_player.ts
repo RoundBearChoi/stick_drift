@@ -7,12 +7,12 @@ import { Resources } from './resources';
 class SoundPlayer {
   playJump(): void {
     // higher / lighter tone — already baked into the wav
-    void Resources.jump_sound.play(0.65);
+    void Resources.jump_sound.play(0.55);
   }
 
   playLand(): void {
     // lower / stiffer tone
-    void Resources.land_sound.play(0.75);
+    void Resources.land_sound.play(1.0);
   }
 }
 
