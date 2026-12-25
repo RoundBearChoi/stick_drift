@@ -28,6 +28,7 @@ export const Resources = {
 
   jump_sound: new Sound('./res/sounds/jump.wav'),
   land_sound: new Sound('./res/sounds/land.wav'),
+  blood_splat: new Sound('./res/sounds/blood_splat.wav'),
 } as const;
 
 const loader = new TerminalLoader();
@@ -51,5 +52,6 @@ loader.addResource(Resources.editor_green_dot);
 loader.addResource(Resources.editor_runner_start_x);
 loader.addResource(Resources.jump_sound);
 loader.addResource(Resources.land_sound);
+loader.addResource(Resources.blood_splat);
 
 export { loader };

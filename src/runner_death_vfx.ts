@@ -3,6 +3,7 @@ import { Tickable } from './tickable';
 import { GameContext } from './game_context';
 import { StickRunner } from './stick_runner';
 import { BloodSplatter } from './blood_splatter';
+import { soundPlayer } from './sound_player';
 
 export class RunnerDeathVfx implements Tickable {
   private _was_dead = false;
@@ -46,6 +47,7 @@ export class RunnerDeathVfx implements Tickable {
   }
 
   private onDeathStarted(): void {
+    soundPlayer.playBloodSplat();
     this.runner.graphics.visible = false;
 
     const ctx = this.gameCtx.runner_ctx;

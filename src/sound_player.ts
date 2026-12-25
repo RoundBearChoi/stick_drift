@@ -14,6 +14,10 @@ class SoundPlayer {
     // lower / stiffer tone
     void Resources.land_sound.play(1.0);
   }
+
+  playBloodSplat(): void {
+    void Resources.blood_splat.play(0.8);
+  }
 }
 
 // lives at the top level of the module, not inside a class or function
