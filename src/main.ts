@@ -57,7 +57,7 @@ engine.start(loader).then(async () => {
   game_context.settings_ctx.apply(settingsFile);
 
   // pass game_context to scene
-  engine.goToScene('gameplay_test_scene_2', {
+  engine.goToScene('gesture_scene', {
     sceneActivationData: game_context,
   });
 
